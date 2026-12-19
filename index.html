@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>beatshare</title>
+<meta name="theme-color" content="#0c0c0e">
+<meta property="og:site_name" content="beatshare">
+<meta property="og:title" content="beatshare">
+<meta property="og:description" content="Listen to a beat. No account needed.">
+<style>
+html,body{margin:0;height:100%;background:#0c0c0e;color:#9a9aa8;font:16px/1.5 ui-sans-serif,system-ui,-apple-system,sans-serif}
+main{padding:18vh 20px 0;max-width:440px;margin:0 auto}
+b{display:block;color:#f3f2ee;font-size:22px;letter-spacing:-.01em;margin-bottom:6px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+// The permanent address of beatshare. It only forwards: backend.json says where the server is
+// reachable right now, and ?s=<beat>&r=<who shared it> becomes that beat's page there.
+(async () => {
+  const q = new URLSearchParams(location.search), s = (q.get('s') || '').replace(/[^A-Za-z0-9]/g, ''), r = (q.get('r') || '').replace(/[^a-z0-9_.]/g, '');
+  try {
+    const { url } = await (await fetch('backend.json', { cache: 'no-store' })).json();
+    location.replace(url + (s ? `/s/${s}${r ? `?r=${r}` : ''}` : '/'));
+  } catch {
+    document.getElementById('m').innerHTML = '<b>beatshare is resting</b>The server is offline right now. Try again in a moment.';
+  }
+})();
+</script>
+</body>
+</html>

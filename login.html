@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign in · beatshare</title>
+<meta name="theme-color" content="#0c0c0e">
+<style>
+html,body{margin:0;background:#0c0c0e;color:#9a9aa8;font:16px/1.5 ui-sans-serif,system-ui,-apple-system,sans-serif}
+main{max-width:440px;margin:0 auto;padding:16vh 20px 40px}
+h1{margin:0 0 8px;color:#f3f2ee;font-size:30px;line-height:1.15;letter-spacing:-.02em}
+p{margin:0 0 24px}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<main>
+  <h1>Sign in to beatshare</h1>
+  <p id="note">Use your Google account. You get a name others can tag you with.</p>
+  <div id="btn"></div>
+  <form id="f" method="post" hidden><input name="credential"><input name="next"></form>
+</main>
+<script>
+// Google's button lives here because Google only signs in on an address that never changes.
+// The signed token it returns is posted to the server, which checks it and opens the session.
+(async () => {
+  const next = new URLSearchParams(location.search).get('next') || '/', note = document.getElementById('note');
+  let cfg;
+  try { cfg = await (await fetch('backend.json', { cache: 'no-store' })).json(); } catch { note.textContent = 'The server is offline right now. Try again in a moment.'; return; }
+  if (!cfg.google_client_id) { note.textContent = 'Google sign-in is not set up yet.'; return; }
+  const start = () => {
+    google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: r => {
+      const f = document.getElementById('f'); f.action = cfg.url + '/auth/google'; f.credential.value = r.credential; f.next.value = next; f.submit();
+    } });
+    google.accounts.id.renderButton(document.getElementById('btn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with' });
+  };
+  if (window.google && google.accounts) start(); else document.querySelector('script[src*="gsi"]').addEventListener('load', start);
+})();
+</script>
+</body>
+</html>
