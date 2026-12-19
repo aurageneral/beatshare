@@ -17,7 +17,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .brand{color:var(--text)}
 .brand .sym{display:block;width:32px;height:32px;background:currentColor;-webkit-mask:url(brand/symbol-small.png) center/contain no-repeat;mask:url(brand/symbol-small.png) center/contain no-repeat}
 .hero{display:block;width:clamp(96px,30vw,132px);margin:0 auto}
-.hero .sym{width:100%;aspect-ratio:512/520;height:auto;-webkit-mask-image:url(brand/symbol.png);mask-image:url(brand/symbol.png)}
+.hero .sym{display:block;width:100%;aspect-ratio:512/520;background:var(--text);-webkit-mask:url(brand/symbol.png) center/contain no-repeat;mask:url(brand/symbol.png) center/contain no-repeat}
 .logo-big{display:block;width:min(100%,360px);aspect-ratio:1934/228;margin:0 0 26px;background:var(--text);-webkit-mask:url(brand/logotype.png) center/contain no-repeat;mask:url(brand/logotype.png) center/contain no-repeat}
 main{margin-top:clamp(32px,12dvh,120px)}
 h1{margin:0 0 8px;color:var(--text);font-size:clamp(30px,8vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
@@ -91,6 +91,7 @@ footer a{color:inherit;margin-right:16px}
     t.dataset.authUrl = location.origin + location.pathname.replace(/login\.html$/, '') + 'tg.html'; document.getElementById('tg').append(t);
     if (window.inApp) document.getElementById('inapp').hidden = true;
     if (linking || q.get('via') === 'telegram' || window.inApp) document.querySelectorAll('[data-google]').forEach(e => e.hidden = true);
+    note.textContent = (linking || q.get('via') === 'telegram' || window.inApp) ? 'Sign in with your Telegram account. No new password.' : 'Sign in with Google or Telegram. No new password.';
     if (linking) { document.querySelector('h1').textContent = 'Connect Telegram'; note.textContent = 'Then you can sign in with Telegram, in Telegram itself, as the same @name.'; }
     if (linking || window.inApp) return;
   }
