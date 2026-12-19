@@ -23,6 +23,7 @@ main{margin-top:clamp(32px,12dvh,120px)}
 h1{margin:0 0 8px;color:var(--text);font-size:clamp(30px,8vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
 p{margin:0;max-width:34ch}
 #btn{margin-top:28px;min-height:44px;color-scheme:light}      /* Google draws its own button here */
+.tg{margin-top:28px}.tg:empty{display:none}.or{margin:14px 0 0;font-size:13px;color:var(--faint)}
 [hidden]{display:none!important}
 .inapp{margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface,rgb(255 255 255/.04))}
 .inapp b{display:block;margin-bottom:6px;font-size:17px;color:var(--text)}
@@ -44,6 +45,7 @@ footer a{color:inherit;margin-right:16px}
     <i class="logo-big" role="img" aria-label="beatshare"></i>
     <h1>Sign in</h1>
     <p id="note">One tap with your Google account. No new password.</p>
+    <div id="tg" class="tg"></div>
     <div id="btn" data-google></div>
     <div id="inapp" class="inapp" hidden>
       <b>Open this page in Safari to sign in</b>
@@ -68,7 +70,8 @@ footer a{color:inherit;margin-right:16px}
   const inapp = !standalone && (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Telegram|Snapchat|TikTok|GSA\/|; wv\)/.test(ua) || (ios && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)));
   if (!inapp) return;
   const box = document.getElementById('inapp'); if (!box) return;
-  document.querySelectorAll('[data-google]').forEach(e => e.hidden = true); box.hidden = false;
+  window.inApp = true;                       // a Telegram way in (below) replaces the Safari advice when it exists
+  document.querySelectorAll('[data-google]').forEach(e => e.hidden = true); box.hidden = !!window.tgReady;
   document.getElementById('copyurl').onclick = async e => { try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Link copied'; } catch { prompt('Copy this link', location.href); } };
 })();
 </script>
@@ -79,6 +82,18 @@ footer a{color:inherit;margin-right:16px}
   const next = new URLSearchParams(location.search).get('next') || '/', note = document.getElementById('note');
   let cfg;
   try { cfg = await (await fetch('backend.json', { cache: 'no-store' })).json(); } catch { note.textContent = 'The server is offline right now. Try again in a moment.'; return; }
+  const q = new URLSearchParams(location.search), linking = q.get('link') === '1';
+  try { localStorage.bsNext = next; } catch { /* private mode */ }
+  if (cfg.telegram_bot) {            // Telegram's own sign-in: it works inside Telegram's browser, where Google does not
+    window.tgReady = true;
+    const t = document.createElement('script'); t.async = true; t.src = 'https://telegram.org/js/telegram-widget.js?22';
+    t.dataset.telegramLogin = cfg.telegram_bot; t.dataset.size = 'large'; t.dataset.radius = '22'; t.dataset.requestAccess = 'write';
+    t.dataset.authUrl = location.origin + location.pathname.replace(/login\.html$/, '') + 'tg.html'; document.getElementById('tg').append(t);
+    if (window.inApp) document.getElementById('inapp').hidden = true;
+    if (linking || q.get('via') === 'telegram' || window.inApp) document.querySelectorAll('[data-google]').forEach(e => e.hidden = true);
+    if (linking) { document.querySelector('h1').textContent = 'Connect Telegram'; note.textContent = 'Then you can sign in with Telegram, in Telegram itself, as the same @name.'; }
+    if (linking || window.inApp) return;
+  }
   if (!cfg.google_client_id) { note.textContent = 'Google sign-in is not set up yet.'; return; }
   const start = () => {
     google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: r => {

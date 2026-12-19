@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>beatshare</title><meta name="robots" content="noindex"><meta name="theme-color" content="#161616">
+<style>body{margin:0;background:#161616;color:#f3f2ee;font:16px system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100dvh}</style></head>
+<body><p id="m">Signing in...</p>
+<script>
+// Telegram brings the signed login data here (this address is the one its bot knows); on to the server, which checks it.
+(async () => {
+  try {
+    const cfg = await (await fetch('backend.json', { cache: 'no-store' })).json();
+    const q = new URLSearchParams(location.search); let next = '/'; try { next = localStorage.bsNext || '/'; } catch { /* private mode */ }
+    q.set('next', next); location.replace(cfg.url + '/auth/telegram?' + q.toString());
+  } catch { document.getElementById('m').textContent = 'The server is offline right now. Try again in a moment.'; }
+})();
+</script></body></html>
