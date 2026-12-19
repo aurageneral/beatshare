@@ -16,6 +16,8 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650;font-size:16px;letter-spacing:-.01em;color:var(--dim);text-decoration:none}
 .brand{color:var(--text)}
 .brand .sym{display:block;width:32px;height:32px;background:currentColor;-webkit-mask:url(brand/symbol-small.png) center/contain no-repeat;mask:url(brand/symbol-small.png) center/contain no-repeat}
+.hero{display:block;width:clamp(96px,30vw,132px);margin:0 auto}
+.hero .sym{width:100%;aspect-ratio:512/520;height:auto;-webkit-mask-image:url(brand/symbol.png);mask-image:url(brand/symbol.png)}
 .logo-big{display:block;width:min(100%,360px);aspect-ratio:1934/228;margin:0 0 26px;background:var(--text);-webkit-mask:url(brand/logotype.png) center/contain no-repeat;mask:url(brand/logotype.png) center/contain no-repeat}
 main{margin-top:clamp(32px,12dvh,120px)}
 h1{margin:0 0 8px;color:var(--text);font-size:clamp(30px,8vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
@@ -32,7 +34,7 @@ footer a{color:inherit;margin-right:16px}
 </head>
 <body>
 <div class="page">
-  <a class="brand" href="./" aria-label="beatshare, home"><i class="sym"></i></a>
+  <a class="hero" href="./" aria-label="beatshare, home"><i class="sym"></i></a>
   <main>
     <i class="logo-big" role="img" aria-label="beatshare"></i>
     <h1>Sign in</h1>
